@@ -85,3 +85,219 @@ body.viewer #suppList,
 body.viewer #suppPool,
 body.viewer #raidSlotList,
 body.viewer #raidAccounts { pointer-events: none; }
+
+/* ================= スマホ向けの簡易表示 ================= */
+.mobile-view { display: none; }
+
+@media (max-width: 720px) {
+  /* 閲覧専用のときだけ、通常の画面を隠して簡易表示にする */
+  body.viewer { overflow-x: hidden; }
+  body.viewer header { position: static; padding: 8px 12px; }
+  body.viewer header h1 { font-size: .95rem; }
+  body.viewer .top-row { gap: 6px 8px; }
+  body.viewer #weeklyView,
+  body.viewer #raidView,
+  body.viewer #switchBtn,
+  body.viewer #helpBtn,
+  body.viewer #syncBtn,
+  body.viewer #viewLabel { display: none !important; }
+  body.viewer .mobile-view { display: block; padding: 0 10px 40px; }
+
+  /* タブ(スクロールしても上に固定) */
+  .m-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    padding: 8px 0;
+    background: var(--bg);
+  }
+  .m-tab {
+    flex: 1;
+    padding: 10px 0;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+  }
+  .m-tab.on {
+    color: #fff;
+    background: linear-gradient(135deg, #3f7bf5, #5a4df0);
+    border-color: transparent;
+  }
+
+  /* 折りたたみのブロック(週課・レイドのアカウント) */
+  .m-sec {
+    --c: #e0463c;
+    margin: 0 0 10px;
+    background: var(--bg2);
+    border: 2px solid var(--c);
+    border-radius: 12px;
+  }
+  .m-sec.complete { border-color: color-mix(in srgb, var(--c) 28%, transparent); }
+  .m-sec > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .m-sec > summary::-webkit-details-marker { display: none; }
+  .m-sec-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--c);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-pill {
+    flex: none;
+    padding: 1px 8px;
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .m-pill.on { color: var(--c); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .m-count {
+    flex: none;
+    font-size: .85rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-body { padding: 0 10px 10px; }
+  .m-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-bottom: 4px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--c);
+  }
+
+  /* アカウント */
+  .m-acc {
+    margin-top: 8px;
+    padding: 8px 10px 10px;
+    background: rgba(0,0,0,.18);
+    border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+    border-radius: 10px;
+  }
+  .m-acc-name { font-size: .92rem; font-weight: 700; }
+  .m-acc-stat {
+    margin: 2px 0 8px;
+    font-size: .76rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .m-chip {
+    padding: 5px 10px;
+    font-size: .85rem;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 999px;
+  }
+  .m-chip.done { opacity: .5; text-decoration: line-through; }
+  .m-chip.leader {
+    color: #ffe9a8;
+    background: linear-gradient(135deg, #6e5514, #4d3b0e);
+    border-color: rgba(245,183,63,.75);
+  }
+  .m-n { margin-left: 6px; font-weight: 700; color: var(--c); }
+  .m-chip.leader .m-n { color: #ffe9a8; }
+
+  /* レイド: 今日の申込 */
+  .m-slots {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--bg2);
+    border: 2px solid #3fa9f5;
+    border-radius: 12px;
+  }
+  .m-slots-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .m-slots-title { font-size: 1rem; font-weight: 700; color: #3fa9f5; }
+  .m-slot-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+    border-top: 1px dashed rgba(255,255,255,.1);
+    font-size: .9rem;
+  }
+  .m-slot-time {
+    flex: none;
+    width: 3.6em;
+    font-weight: 700;
+    color: #3fa9f5;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-slot-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .m-slot-date { flex: none; font-size: .75rem; color: var(--muted); }
+  .m-slot-row.old { opacity: .5; }
+
+  /* レイド: キャラカード */
+  .m-card {
+    margin-top: 8px;
+    padding: 8px 10px 6px;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+  }
+  .m-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .m-card-name {
+    min-width: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-card-total {
+    flex: none;
+    font-size: .78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-card.full .m-card-total { color: var(--c); font-weight: 700; }
+  .m-bosses { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+  .m-boss {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 0;
+    border-top: 1px dashed rgba(255,255,255,.1);
+    font-size: .8rem;
+  }
+  .m-boss-name {
+    min-width: 0;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-boss-n { flex: none; font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .m-boss.max .m-boss-n { color: var(--c); }
+  .m-boss.max .m-boss-name { color: var(--text); }
+
+  .m-empty { margin: 6px 2px; font-size: .85rem; color: var(--muted); }
+  .m-foot { margin: 14px 0 0; font-size: .75rem; text-align: center; color: var(--muted); }
+}
