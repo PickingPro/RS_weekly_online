@@ -1,0 +1,87 @@
+/* オンライン版の追加スタイル(raid.css の後に読み込む) */
+
+/* 画面が狭いときはヘッダーのボタンを折り返す */
+.top-row { flex-wrap: wrap; }
+.top-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+/* 同期状態の表示とログインボタン */
+.sync-status {
+  padding: 2px 10px;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.sync-status.ok { color: #4ccf8a; border-color: rgba(76,207,138,.5); }
+.sync-status.busy { color: #f5b73f; border-color: rgba(245,183,63,.5); }
+.sync-status.err { color: #ff8b84; border-color: rgba(255,139,132,.6); }
+.sync-status.view { color: #3fa9f5; border-color: rgba(63,169,245,.5); }
+
+#syncBtn {
+  cursor: pointer;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.3);
+  white-space: nowrap;
+}
+#syncBtn:hover { background: rgba(255,255,255,.1); }
+
+/* ログインダイアログ */
+#loginModal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(3px);
+}
+#loginModal.open { display: flex; }
+.login-fields { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.login-fields input {
+  padding: 10px 12px;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 8px;
+  outline: none;
+}
+.login-fields input:focus { border-color: var(--accent); }
+.dialog p.login-error { min-height: 1.2em; margin: 0 0 12px; color: #ff8b84; }
+#loginCancel {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.25);
+}
+#loginOk {
+  color: #fff;
+  border: none;
+  background: linear-gradient(135deg, #3f7bf5, #5a4df0);
+}
+#loginOk:disabled { opacity: .5; }
+
+/* 閲覧専用(ログインしていない状態): 編集の入口を隠し、操作を無効にする */
+body.viewer #addMenuBtn,
+body.viewer #addPanel,
+body.viewer #raidAddPanel,
+body.viewer #clearBtn,
+body.viewer #resetFab,
+body.viewer .section-add-row,
+body.viewer .supp-add,
+body.viewer #raidSlotsClear,
+body.viewer #raidNotifyBtn { display: none !important; }
+
+body.viewer #sections,
+body.viewer #suppList,
+body.viewer #suppPool,
+body.viewer #raidSlotList,
+body.viewer #raidAccounts { pointer-events: none; }

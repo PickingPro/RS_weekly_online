@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<link rel="icon" href="images/P.png" type="image/png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REDSTONE コンテンツ管理ツール</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/raid.css">
+<link rel="stylesheet" href="css/online.css">
+</head>
+<body>
+<header>
+  <div class="top-row">
+    <h1><span class="game">REDSTONE</span> コンテンツ管理ツール <span class="view-label" id="viewLabel">週課</span></h1>
+    <div class="top-actions">
+      <span id="syncStatus" class="sync-status" hidden></span>
+      <button id="syncBtn" type="button" hidden>ログイン</button>
+      <button id="switchBtn" type="button" title="レイドのページに切り替えます">レイド</button>
+      <button id="addMenuBtn" type="button" aria-expanded="false" title="アカウント・キャラの追加、バックアップの欄を開閉します"><span class="am-arrow">▸</span>追加メニュー</button>
+      <button id="helpBtn" type="button" title="使い方を表示します"><span class="help-mark">?</span>使い方</button>
+      <button id="clearBtn" type="button">クリア</button>
+    </div>
+  </div>
+
+  <!-- 週課用の追加メニュー -->
+  <div class="bulk-row collapsed" id="addPanel">
+    <div class="bulk-line">
+      <span class="bulk-title">アカウント追加</span>
+      <input id="accountName" type="text" placeholder="アカウント名を入力" autocomplete="off">
+      <button id="accountAdd" type="button">アカウント追加</button>
+    </div>
+    <div class="bulk-line">
+      <span class="bulk-title">キャラ一括追加</span>
+      <textarea id="bulkName" rows="1" wrap="soft" spellcheck="false" placeholder="キャラ名を入力(スペース・改行区切りで複数追加できます)"></textarea>
+      <select id="bulkAccount" title="追加先アカウント" aria-label="追加先アカウント"></select>
+      <label class="target leader-toggle" title="チェックすると引率キャラとして追加します">
+        <input id="bulkLeader" type="checkbox"><span>引率</span>
+      </label>
+      <div id="bulkTargets"></div>
+      <button id="bulkAdd" type="button">キャラ追加</button>
+      <div class="io-buttons">
+        <button id="exportBtn" class="btn-io" type="button" title="週課とレイドのデータをJSONファイルに書き出します">エクスポート</button>
+        <button id="importBtn" class="btn-io" type="button" title="エクスポートしたJSONファイルを読み込みます">インポート</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- レイド用の追加メニュー -->
+  <div class="bulk-row collapsed" id="raidAddPanel" hidden>
+    <div class="bulk-line">
+      <span class="bulk-title">アカウント追加</span>
+      <input id="raidAccountName" type="text" placeholder="アカウント名を入力" autocomplete="off">
+      <button id="raidAccountAdd" type="button">アカウント追加</button>
+    </div>
+    <div class="bulk-line">
+      <span class="bulk-title">キャラ一括追加</span>
+      <textarea id="raidBulkName" rows="1" wrap="soft" spellcheck="false" placeholder="キャラ名を入力(スペース・改行区切りで複数追加できます)"></textarea>
+      <select id="raidBulkAccount" title="追加先アカウント" aria-label="追加先アカウント"></select>
+      <button id="raidBulkAdd" type="button">キャラ追加</button>
+      <div class="io-buttons">
+        <button id="raidExportBtn" class="btn-io" type="button" title="週課とレイドのデータをJSONファイルに書き出します">エクスポート</button>
+        <button id="raidImportBtn" class="btn-io" type="button" title="エクスポートしたJSONファイルを読み込みます">インポート</button>
+      </div>
+    </div>
+    <div class="bulk-line">
+      <span class="bulk-title">ボス追加</span>
+      <input id="raidBossName" type="text" placeholder="ボス名を入力" autocomplete="off">
+      <button id="raidBossAdd" type="button">ボス追加</button>
+    </div>
+    <div class="bulk-line boss-line">
+      <span class="bulk-title">ボス一覧</span>
+      <div id="raidBossList" class="boss-list"></div>
+    </div>
+  </div>
+</header>
+
+<!-- 週課ページ -->
+<main id="weeklyView">
+  <div id="sections"></div>
+  <div class="section-add-row">
+    <button id="addSection" type="button" title="セクションを追加">+</button>
+    <button id="dupSection" type="button" title="既存の週課と同じキャラクター群を持つ週課を追加します">週課を複製</button>
+  </div>
+
+  <section class="supp" id="supp">
+    <div class="supp-head">
+      <h2>補足情報</h2>
+      <div class="supp-add">
+        <input id="suppName" type="text" placeholder="キャラ名を入力" autocomplete="off">
+        <select id="suppAccount" title="追加先アカウント" aria-label="追加先アカウント"></select>
+        <button id="suppAdd" type="button">キャラ追加</button>
+      </div>
+    </div>
+    <div id="suppList"></div>
+    <div id="suppPool" class="supp-pool"></div>
+    <div class="free-memo-title">自由メモ</div>
+    <textarea id="freeMemo" class="free-memo" spellcheck="false" placeholder="自由にメモを入力できます(自動で保存されます)"></textarea>
+  </section>
+</main>
+
+<!-- レイドページ -->
+<main id="raidView" hidden>
+  <section class="slots" id="raidSlots">
+    <div class="slots-head">
+      <h2>今日の申込</h2>
+      <span class="slots-note">キャラごとに申し込んだ枠を記録します(カウントとは連動しません)</span>
+      <button id="raidSlotsListBtn" type="button" title="申込内容を時間順の一覧で表示します">申込一覧</button>
+      <button id="raidNotifyBtn" type="button" title="申込の枠の4分前に通知します">通知: オフ</button>
+      <button id="raidSlotsClear" type="button" title="申込の記録だけを消します(カウントは消えません)">申込をクリア</button>
+    </div>
+    <div id="raidSlotList"></div>
+  </section>
+  <div id="raidAccounts"></div>
+</main>
+
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+
+<button id="resetFab" type="button" title="週課のデータを初期化" aria-label="初期化">初期化</button>
+
+<div id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button id="toastUndo" type="button">元に戻す</button>
+  <span class="toast-bar"></span>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <div class="dialog-actions">
+      <button id="modalCancel" type="button">キャンセル</button>
+      <button id="modalOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="dialog">
+    <h2 id="loginTitle">ログイン(編集モード)</h2>
+    <p>ログインすると、この端末から編集できるようになります。ログインしていない端末は閲覧専用です。</p>
+    <div class="login-fields">
+      <input id="loginEmail" type="email" placeholder="メールアドレス" autocomplete="username">
+      <input id="loginPass" type="password" placeholder="パスワード" autocomplete="current-password">
+    </div>
+    <p id="loginError" class="login-error"></p>
+    <div class="dialog-actions">
+      <button id="loginCancel" type="button">キャンセル</button>
+      <button id="loginOk" type="button">ログイン</button>
+    </div>
+  </div>
+</div>
+
+<div id="dupModal" role="dialog" aria-modal="true" aria-labelledby="dupTitle">
+  <div class="dialog">
+    <h2 id="dupTitle">複製する週課を選択</h2>
+    <p>選択した週課と同じキャラクター群を持つ週課を、新しく追加します。チェックは外した状態で作られ、タイトルは追加後に編集できます。</p>
+    <div id="dupList" class="dup-list"></div>
+    <div class="dialog-actions">
+      <button id="dupCancel" type="button">キャンセル</button>
+      <button id="dupOk" type="button">複製</button>
+    </div>
+  </div>
+</div>
+
+<div id="slotModal" role="dialog" aria-modal="true" aria-labelledby="slotTitle">
+  <div class="dialog slot-dialog">
+    <h2 id="slotTitle">申込一覧</h2>
+    <p id="slotSummary" class="slot-summary"></p>
+    <div id="slotListBody" class="slot-list-body"></div>
+    <div class="dialog-actions">
+      <button id="slotClose" type="button">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="dialog help-dialog">
+    <h2 id="helpTitle">使い方</h2>
+    <div class="help-body">
+      <h3>1. アカウントを登録</h3>
+      <ul>
+        <li>上部の「追加メニュー」を開き、「アカウント追加」欄に名前を入力して登録します。登録だけでは週課に何も作られません。</li>
+      </ul>
+      <h3>2. キャラを追加</h3>
+      <ul>
+        <li>「追加メニュー」内で、キャラ名を入力し、追加先アカウントを選んで「キャラ追加」を押します。</li>
+        <li>スペース・改行・カンマ区切りで、複数キャラをまとめて追加できます。</li>
+        <li>右側のチェックが入っている週課すべてに追加されます。</li>
+        <li>「引率」にチェックして追加すると、金色の引率キャラになります。</li>
+      </ul>
+      <h3>3. クリア状況の記録</h3>
+      <ul>
+        <li>キャラカードをクリックするとチェックが切り替わります。</li>
+        <li>全員がチェック済みになった週課・アカウントは、枠が淡くなり「完了」と表示されます。</li>
+        <li>右上の「クリア」はチェックだけを外します。確認後、5秒間だけ「元に戻す」で取り消せます。ヒペリオンの選択、タビアクートの数字、補足情報は残ります。</li>
+      </ul>
+      <h3>4. キャラカードの操作</h3>
+      <ul>
+        <li>左端の帯をドラッグすると、同じアカウント内で並べ替えられます。</li>
+        <li>カードにマウスを載せると「引」(引率の切り替え)と「✕」(削除)が出ます。</li>
+        <li>キャラ名は編集できません。間違えたときは削除して追加し直してください。</li>
+      </ul>
+      <h3>5. 週課セクション</h3>
+      <ul>
+        <li>ヒペリオンとタビアクートは固定です。「+」で週課を追加でき、追加分は名前変更と削除ができます。</li>
+        <li>「週課を複製」で、選んだ週課と同じキャラクター群を持つ週課を追加できます。タイトルは追加後に編集できます。</li>
+        <li>週課の見出し左端の帯をドラッグすると、週課の順番を並べ替えられます。</li>
+        <li>ヒペリオンの「テイマ」「とどめ」では、それぞれ対象のキャラを選べます。</li>
+        <li>タビアクートの数字欄は、全アカウント分の合計が「タビかけ」として見出しに表示されます。</li>
+        <li>アカウント見出しの「✕」で、その週課からそのアカウントのキャラをまとめて外せます。</li>
+      </ul>
+      <h3>6. 補足情報</h3>
+      <ul>
+        <li>週課のキャラは、初期状態では補足情報に表示されません。下の「補足情報に追加できるキャラ」から、記録したいキャラをクリックして追加します。</li>
+        <li>表示中のキャラは、月(1〜12)と補足メモを記録できます。不要になったら「非表示」で一覧に戻せます。週課のキャラは消えません。</li>
+        <li>週課に参加しないキャラは、この欄の「キャラ追加」で登録できます。この欄だけのキャラは「✕」で削除できます。</li>
+        <li>最下部の「自由メモ」には、自由に文章を書けます。自動で保存され、クリアでは消えません。</li>
+      </ul>
+      <h3>7. 保存とバックアップ</h3>
+      <ul>
+        <li>入力内容は自動でブラウザ内に保存されます。</li>
+        <li>「追加メニュー」内の「エクスポート」「インポート」で、バックアップや別のブラウザへの移行ができます。週課とレイドの両方が対象です。</li>
+        <li>右下の「初期化」は、表示中のページ(週課またはレイド)のデータだけを削除します。元に戻せません。</li>
+      </ul>
+      <h3>8. レイド</h3>
+      <ul>
+        <li>ヘッダーの「レイド」ボタンでレイドのページに切り替わり、「週課」ボタンで戻ります。</li>
+        <li>レイドのアカウント・キャラは、週課とは別に管理します。登録は、レイド側の「追加メニュー」から行います。キャラはアカウントに直接追加します。</li>
+        <li>アカウントごとのセクションの中に、キャラのカードが並びます。カードのボスごとの「−」「+」で、0〜3の回数を増減できます。</li>
+        <li>ボスは「追加メニュー」の「ボス追加」「ボス一覧」で管理します。追加・削除・名称変更・並べ替え(左端の帯をドラッグ)の内容は、すべてのカードに反映されます。骸骨王・ドラゴート・ソメル・ノチェス・ケルベロスは固定です。</li>
+        <li>最上部の「今日の申込」では、キャラごとに申し込んだ枠(00:10、01:00〜23:00)を選んで記録します。日付は選んだ日が自動で入り、昨日以前の記録は薄く表示されます。日付が変わっても自動では消えません。</li>
+        <li>「申込一覧」を押すと、現在の申込を時間順に、アカウント名とキャラ名を併記して一覧表示します。</li>
+        <li>「通知」をオンにすると、今日の申込の枠の4分前に、OS通知とalertでアカウント名とキャラ名をお知らせします。音は鳴りません。ページ(タブ)を開いている間だけ動きます。4分前を過ぎてから記録した枠は、通知されません。</li>
+        <li>右上の「クリア」は全キャラの回数を0に戻します(月初のリセット用)。「申込をクリア」は申込の記録だけを消します。どちらも確認後、5秒間だけ「元に戻す」で取り消せます。</li>
+      </ul>
+      <h3>9. オンライン同期</h3>
+      <ul>
+        <li>「ログイン」したPCだけが編集でき、変更は自動でクラウドに保存されます。ログインしていない端末(iPhoneなど)は閲覧専用で、更新は自動で反映されます。</li>
+        <li>初めて使うときは、ローカル版でエクスポートしたファイルを、ログイン後にインポートしてください。</li>
+      </ul>
+    </div>
+    <div class="dialog-actions">
+      <button id="helpClose" type="button">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase(同期用)。読み込めない場合はローカル版と同じ動作になります -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="script/firebase-config.js"></script>
+
+<!-- 読み込み順を変更しないでください(util.js が最初、main.js が最後) -->
+<script src="script/util.js"></script>
+<script src="script/storage.js"></script>
+<script src="script/state.js"></script>
+<script src="script/fit.js"></script>
+<script src="script/progress.js"></script>
+<script src="script/dialogs.js"></script>
+<script src="script/dragdrop.js"></script>
+<script src="script/addbar.js"></script>
+<script src="script/backup.js"></script>
+<script src="script/actions.js"></script>
+<script src="script/supp.js"></script>
+<script src="script/freememo.js"></script>
+<script src="script/section-view.js"></script>
+<script src="script/raid.js"></script>
+<script src="script/view.js"></script>
+<script src="script/sync.js"></script>
+<script src="script/main.js"></script>
+</body>
+</html>

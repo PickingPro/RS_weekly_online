@@ -1,0 +1,372 @@
+/* レイドページ・ページ切り替え用のスタイル(style.css の後に読み込む) */
+
+[hidden] { display: none !important; }
+
+/* ページ切り替えボタン */
+#switchBtn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #3f7bf5, #5a4df0);
+  border: none;
+  white-space: nowrap;
+  transition: filter .15s;
+}
+#switchBtn:hover { filter: brightness(1.12); }
+
+.view-label {
+  margin-left: 6px;
+  padding: 2px 10px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--muted);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+/* レイドの追加メニュー */
+#raidAddPanel {
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#raidBulkName, #raidAccountName, #raidBulkAccount, #raidBossName {
+  padding: 8px 12px;
+  font-size: .92rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 8px;
+  outline: none;
+}
+#raidBulkName, #raidAccountName, #raidBossName {
+  flex: 1 1 200px;
+  min-width: 140px;
+  max-width: 320px;
+}
+#raidBulkName {
+  display: block;
+  max-width: 360px;
+  font-family: inherit;
+  line-height: 1.4;
+  resize: none;
+  overflow-y: auto;
+  max-height: 9.5em;
+  scrollbar-width: thin;
+}
+#raidBulkAccount {
+  flex: none;
+  max-width: 220px;
+  cursor: pointer;
+}
+#raidBulkName:focus, #raidAccountName:focus, #raidBulkAccount:focus, #raidBossName:focus { border-color: var(--accent); }
+#raidBulkName::placeholder, #raidAccountName::placeholder, #raidBossName::placeholder { color: var(--muted); }
+#raidBulkAdd, #raidAccountAdd, #raidBossAdd {
+  cursor: pointer;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: .88rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+#raidBulkAdd, #raidBossAdd { background: linear-gradient(135deg, #3f7bf5, #5a4df0); }
+#raidAccountAdd { background: linear-gradient(135deg, #2fb67c, #1f8f9a); }
+#raidBulkAdd:hover, #raidAccountAdd:hover, #raidBossAdd:hover { filter: brightness(1.1); }
+
+/* ボス一覧(ドラッグで並べ替え) */
+.boss-line { align-items: flex-start; }
+.boss-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.boss-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+}
+.boss-item.dragging { opacity: .3; }
+.boss-item.drop-before { box-shadow: 0 -3px 0 0 #fff; }
+.boss-item.drop-after { box-shadow: 0 3px 0 0 #fff; }
+.boss-handle {
+  flex: none;
+  align-self: stretch;
+  width: 10px;
+  min-height: 22px;
+  border-radius: 5px;
+  background: radial-gradient(rgba(0,0,0,.5) 1px, transparent 1.6px) center / 5px 6px, #9aa3c7;
+  cursor: grab;
+}
+.boss-handle:active { cursor: grabbing; }
+.boss-name {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: .88rem;
+  color: var(--text);
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  outline: none;
+}
+.boss-name:focus { border-color: var(--accent); }
+.boss-name[readonly] { background: transparent; border-color: transparent; cursor: default; }
+.boss-fixed { font-size: .68rem; color: var(--muted); white-space: nowrap; }
+
+/* 今日の申込 */
+.slots {
+  --c: #3fa9f5;
+  padding: 16px 18px 18px;
+  background: var(--bg2);
+  border: 2px solid var(--c);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25), inset 0 0 40px color-mix(in srgb, var(--c) 8%, transparent);
+}
+.slots-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+}
+.slots-head h2 { margin: 0; font-size: 1.15rem; color: var(--c); }
+.slots-note { font-size: .78rem; color: var(--muted); }
+#raidSlotsClear {
+  cursor: pointer;
+  padding: 7px 16px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #e0463c, #b82d4a);
+  border: none;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+#raidSlotsClear:hover { filter: brightness(1.12); }
+
+/* 申込一覧・通知のボタン(右寄せ。申込をクリアの左隣) */
+#raidSlotsListBtn, #raidNotifyBtn {
+  cursor: pointer;
+  padding: 7px 16px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+#raidSlotsListBtn { margin-left: auto; }
+#raidSlotsListBtn:hover, #raidNotifyBtn:hover { background: rgba(255,255,255,.1); }
+#raidNotifyBtn.on {
+  color: #fff;
+  background: linear-gradient(135deg, #2fb67c, #1f8f9a);
+  border-color: transparent;
+}
+
+#raidSlotList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.slot-account {
+  padding: 10px 12px 6px;
+  background: rgba(0,0,0,.18);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  border-radius: 10px;
+  min-width: 0;
+}
+.slot-account-title { margin: 0 0 6px; font-size: .95rem; font-weight: 700; }
+.slot-row {
+  display: grid;
+  grid-template-columns: minmax(3em, 8em) 7.6em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px dashed rgba(255,255,255,.1);
+}
+.slot-name { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-select {
+  padding: 5px 6px;
+  font-size: .85rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+.slot-select:focus { border-color: var(--c); }
+.slot-text { font-size: .85rem; font-weight: 700; color: var(--c); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.slot-row.old .slot-text, .slot-row.old .slot-select { opacity: .45; }
+.slot-row.old .slot-text { font-weight: 400; }
+
+/* 申込一覧ダイアログ */
+#slotModal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(3px);
+}
+#slotModal.open { display: flex; }
+.slot-dialog {
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  max-height: 85vh;
+}
+.slot-dialog h2 { margin-bottom: 4px; }
+.slot-summary { margin: 0 0 12px; font-size: .85rem; color: var(--muted); }
+.slot-list-body {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 16px;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.slot-group { margin-bottom: 12px; }
+.slot-group:last-child { margin-bottom: 0; }
+.slot-group-time {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #3fa9f5;
+  font-variant-numeric: tabular-nums;
+}
+.slot-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 4px;
+  border-top: 1px dashed rgba(255,255,255,.1);
+  font-size: .9rem;
+}
+.slot-entry-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.slot-entry-acc { color: var(--muted); }
+.slot-entry-date { flex: none; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slot-entry.old { opacity: .5; }
+#slotClose {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.25);
+}
+#slotClose:hover { background: rgba(255,255,255,.08); }
+
+/* レイドのアカウントセクション(週課と同じ2列) */
+#raidView { margin-top: 0; }
+#raidAccounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  #raidAccounts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* キャラカード(ボスごとのカウンター) */
+.rcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px 10px;
+}
+.rcard {
+  position: relative;
+  padding: 8px 10px 6px;
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 10px;
+}
+.rcard-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.rcard .char-name { cursor: default; font-weight: 700; }
+/* キャラごとのクリア数 */
+.rcard-total {
+  flex: none;
+  font-size: .78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rcard.full .rcard-total { color: var(--c); font-weight: 700; }
+.rcard:hover .char-actions, .rcard:focus-within .char-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rboss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  border-top: 1px dashed rgba(255,255,255,.1);
+}
+.rboss-label {
+  font-size: .8rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rboss.max .rboss-label { color: var(--text); }
+.rboss-ctl { display: flex; align-items: center; gap: 4px; }
+.rbtn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--c);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.rbtn:hover:not(:disabled) { background: var(--c); color: #111; }
+.rbtn:disabled { opacity: .3; cursor: default; }
+.rboss-n {
+  min-width: 1.4em;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.rboss.max .rboss-n { color: var(--c); }
+
+.raid-empty-hint { margin: 4px 2px; color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 720px) {
+  #switchBtn { padding: 8px 12px; font-size: .82rem; }
+  .slot-row { grid-template-columns: minmax(3em, 6em) 7.2em minmax(0, 1fr); gap: 6px; }
+  .slots { padding: 12px 10px 14px; }
+}
