@@ -114,6 +114,9 @@
   <div id="raidAccounts"></div>
 </main>
 
+<!-- スマホ向けの簡易表示(閲覧専用の端末で、画面が狭いときだけ表示) -->
+<div id="mobileView" class="mobile-view"></div>
+
 <input id="importFile" type="file" accept=".json,application/json" hidden>
 
 <button id="resetFab" type="button" title="週課のデータを初期化" aria-label="初期化">初期化</button>
@@ -238,6 +241,7 @@
       <ul>
         <li>「ログイン」したPCだけが編集でき、変更は自動でクラウドに保存されます。ログインしていない端末(iPhoneなど)は閲覧専用で、更新は自動で反映されます。</li>
         <li>初めて使うときは、ローカル版でエクスポートしたファイルを、ログイン後にインポートしてください。</li>
+        <li>スマホなど画面の狭い閲覧専用の端末では、週課・レイドのクリア状況を確認しやすい簡易表示になります。</li>
       </ul>
     </div>
     <div class="dialog-actions">
@@ -252,7 +256,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="script/firebase-config.js"></script>
 
-<!-- 読み込み順を変更しないでください(util.js が最初、main.js が最後) -->
+<!-- 読み込み順を変更しないでください(util.js が最初。mobile.js は main.js の後) -->
 <script src="script/util.js"></script>
 <script src="script/storage.js"></script>
 <script src="script/state.js"></script>
@@ -270,5 +274,6 @@
 <script src="script/view.js"></script>
 <script src="script/sync.js"></script>
 <script src="script/main.js"></script>
+<script src="script/mobile.js"></script>
 </body>
 </html>
